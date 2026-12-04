@@ -323,3 +323,8 @@ body {
   font-size: 0.875rem;
   color: var(--color-muted-foreground);
 }
+
+/* reCAPTCHA v3 badge: hidden, as Google allows when the form shows its notice instead (see PassengerForm). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
