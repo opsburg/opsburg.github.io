@@ -39,8 +39,12 @@ export const COOKIE_POLICY_URL = "https://www.iubenda.com/privacy-policy/2025712
  * which checks the reCAPTCHA token and adds the contact to the Brevo list.
  */
 export const PASSENGER_LIST_ENDPOINT = "https://backoffice.opsburg.dev/api/waiting-list";
-/** Public reCAPTCHA v3 site key for opsburg.dev; its secret is RECAPTCHA_SECRET_KEY on the backoffice. */
-export const RECAPTCHA_SITE_KEY = "";
+/**
+ * reCAPTCHA v3 site key for opsburg.dev, inlined at build time from the env var
+ * (the RECAPTCHA_SITE_KEY repository variable in CI). Its secret is
+ * RECAPTCHA_SECRET_KEY on the backoffice.
+ */
+export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 /** What a passenger does, saved as their job title in Brevo. */
 export const PASSENGER_ROLES = [
   "DevOps or SRE",
