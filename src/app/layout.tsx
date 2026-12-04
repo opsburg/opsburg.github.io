@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -22,11 +23,22 @@ const sans = localFont({
   display: "swap",
 });
 
-/** gtag.js setup, run by iubenda only once the visitor accepts measurement (purpose 4). */
-const GA_INIT = `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}');`;
+/**
+ * gtag.js setup, run by iubenda only once the visitor accepts measurement (purpose 4).
+ * It loads gtag.js itself and runs at most once per page, so a duplicated copy of
+ * the tag can never count a page view twice.
+ */
+const GA_INIT = `if (!window.__opsburgGa) {
+  window.__opsburgGa = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', '${GA_MEASUREMENT_ID}');
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';
+  document.head.appendChild(s);
+}`;
 
 export const viewport: Viewport = {
   themeColor: [
@@ -80,18 +92,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         {/* Before anything else: applies the stored theme before the first paint, so there is no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        {/* iubenda next, synchronous: its banner keeps the consent and blocks trackers until the visitor accepts. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src={IUBENDA_WIDGET_URL} />
         {/* Google Analytics, inert (type text/plain) until iubenda activates it on consent to measurement (purpose 4).
             Client-side navigations are counted by the property's enhanced measurement. */}
-        <script
-          type="text/plain"
-          className="_iub_cs_activate"
-          data-iub-purposes="4"
-          data-suppressedsrc={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          async
-        />
         <script
           type="text/plain"
           className="_iub_cs_activate-inline"
@@ -103,6 +105,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Navigation showBlog={showBlog} />
         <main className="pt-16 flex-grow">{children}</main>
         <Footer showBlog={showBlog} />
+        {/* iubenda: the consent banner, which activates the trackers tagged above once the visitor accepts.
+            Loaded after hydration on purpose: it adds its own scripts to <head>, and doing that before React
+            hydrates made the server HTML mismatch, so React rebuilt the whole page on the client. */}
+        <Script src={IUBENDA_WIDGET_URL} strategy="afterInteractive" />
       </body>
     </html>
   );
