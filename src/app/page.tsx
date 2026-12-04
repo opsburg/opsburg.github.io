@@ -50,7 +50,13 @@ export default function Home() {
               Keep your cloud <span className="brass-text">up and running</span>. Play it like a city.
             </h1>
             <p className="text-ink text-lg mt-6">{DESCRIPTION}</p>
-            <p className="text-cream font-semibold mt-8">Follow the journey to the city, one episode a day:</p>
+            <Link
+              href="/board"
+              className="inline-flex items-center mt-8 px-6 py-3 rounded-md font-semibold brass-button hover:brightness-110"
+            >
+              Board the airship
+            </Link>
+            <p className="text-cream font-semibold mt-6">Or follow the journey to the city, one episode a day:</p>
             <FollowButtons align="start" className="mt-3" />
             <a href="#platform" className="inline-block mt-5 text-ink hover:text-cream underline underline-offset-4">
               See what it does
@@ -173,10 +179,16 @@ export default function Home() {
           The shipyard is <span className="brass-text">open</span>
         </h2>
         <p className="text-ink mt-4">
-          Opsburg is in the workshop. Follow the journey to the city on our social channels, one episode a day, and tell
-          us which storm keeps you up at night.
+          Opsburg is in the workshop. Join the passenger list to hear first when the airship reaches the city, and follow
+          the journey on our social channels, one episode a day.
         </p>
-        <FollowButtons className="mt-8" />
+        <Link
+          href="/board"
+          className="inline-flex items-center mt-8 px-6 py-3 rounded-md font-semibold brass-button hover:brightness-110"
+        >
+          Board the airship
+        </Link>
+        <FollowButtons className="mt-6" />
       </section>
     </div>
   );

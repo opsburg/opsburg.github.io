@@ -34,6 +34,24 @@ export const IUBENDA_WIDGET_URL = "https://embeds.iubenda.com/widgets/cae3fc59-4
 export const PRIVACY_POLICY_URL = "https://www.iubenda.com/privacy-policy/20257126";
 export const COOKIE_POLICY_URL = "https://www.iubenda.com/privacy-policy/20257126/cookie-policy";
 
+/**
+ * The passenger list: the pre-launch sign-up. The form posts to the backoffice,
+ * which checks the reCAPTCHA token and adds the contact to the Brevo list.
+ */
+export const PASSENGER_LIST_ENDPOINT = "https://backoffice.opsburg.dev/api/waiting-list";
+/** Public reCAPTCHA v3 site key for opsburg.dev; its secret is RECAPTCHA_SECRET_KEY on the backoffice. */
+export const RECAPTCHA_SITE_KEY = "";
+/** What a passenger does, saved as their job title in Brevo. */
+export const PASSENGER_ROLES = [
+  "DevOps or SRE",
+  "Platform engineer",
+  "Engineering lead or CTO",
+  "Security",
+  "Developer",
+  "Building tools with AI",
+  "Something else",
+] as const;
+
 export const TAGLINE = "Keep your cloud up and running. Play it like a city.";
 export const DESCRIPTION =
   "Opsburg builds and ships your apps and AI agents, from the repository to your Kubernetes. Then it turns running them into a game: every service is a building, every deploy an airship, every incident a storm. Your team keeps the city flying, and your cloud stays up.";
