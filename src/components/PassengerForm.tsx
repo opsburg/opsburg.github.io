@@ -70,8 +70,8 @@ export default function PassengerForm() {
       <div role="status" className="brass-border rounded-lg bg-sky-deep/60 p-6">
         <p className="font-display text-2xl brass-text">You&apos;re on the manifest.</p>
         <p className="mt-3 text-ink">
-          Welcome aboard. Hollis and Pip will write to you when the airship reaches Opsburg. Until then, the journey goes on
-          one episode a day.
+          Welcome aboard. We&apos;ll write when the private beta opens and on the day the airship lands, and that&apos;s
+          about it. Until then, the journey goes on in the episodes.
         </p>
       </div>
     );
@@ -121,7 +121,7 @@ export default function PassengerForm() {
       )}
       <div className="text-xs text-ink/80 space-y-2 pt-2">
         <p>
-          We use your email, and your role if you give it, only to tell you when Opsburg opens and, if you ask, to consider
+          We use your email, and your answers if you give them, only to tell you when Opsburg opens and, if you ask, to consider
           you for the beta. The legal basis is your consent. The list is kept on Brevo, in the EU. We keep your data until
           you unsubscribe, with the link in every email, or ask us to delete it. You can also ask to see or correct it, and
           you can complain to your data protection authority. Controller: {LEGAL.controller},{" "}

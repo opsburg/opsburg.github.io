@@ -18,13 +18,13 @@ export default function BoardPage() {
         Board the <span className="brass-text">airship</span>
       </h1>
       <p className="text-ink text-lg mt-6">
-        Opsburg is still in the workshop. Put your name on the manifest and you travel with Hollis and Pip: we write to
-        you the day the airship reaches the city, and not much in between.
+        Opsburg is still in the workshop. Put your name on the manifest and you travel with Hollis and Pip. We&apos;ll
+        write when the private beta opens and on the day the airship lands. Three or four emails in total, nothing else.
       </p>
       <div className="mt-10">
         <PassengerForm />
       </div>
-      <p className="text-cream font-semibold mt-14">Meanwhile, the journey goes out one episode a day:</p>
+      <p className="text-cream font-semibold mt-14">Meanwhile, follow the journey:</p>
       <FollowButtons align="start" className="mt-3" />
     </div>
   );
