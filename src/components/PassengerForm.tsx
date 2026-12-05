@@ -52,6 +52,7 @@ export default function PassengerForm() {
           email: data.get("email"),
           role: data.get("role") || undefined,
           betaInterest: data.get("beta") === "on",
+          usesKubernetes: data.get("kubernetes") === "on",
           consent: data.get("consent") === "on",
           recaptchaToken,
         }),
@@ -95,6 +96,10 @@ export default function PassengerForm() {
           ))}
         </select>
       </div>
+      <label className="flex gap-3 text-ink">
+        <input name="kubernetes" type="checkbox" className="mt-1 accent-brass" />
+        <span>My team runs Kubernetes today. The beta starts by connecting a cluster, so this tells us who can try it first.</span>
+      </label>
       <label className="flex gap-3 text-ink">
         <input name="beta" type="checkbox" className="mt-1 accent-brass" />
         <span>
