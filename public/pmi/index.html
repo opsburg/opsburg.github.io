@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opsburg per le PMI: le tue app su misura, senza licenze e senza crediti a sorpresa</title>
+<meta name="description" content="Descrivi cosa ti serve e Opsburg costruisce e mette online la tua app. Nessuna licenza software, nessun credito a consumo: paghi il tuo cloud e il tuo abbonamento AI.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --notte:#071629; --notte-2:#14243d; --slate:#3b4759;
+  --ottone:#c9952a; --oro:#f1d27a; --carta:#fdf8ec; --carta-2:#f6eedb; --rame:#99441a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--notte);background:var(--carta);line-height:1.6;font-size:18px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.15;letter-spacing:.01em}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.btn{display:inline-block;background:var(--oro);color:var(--notte);font-weight:600;text-decoration:none;padding:14px 28px;border-radius:6px;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#f7e19a;transform:translateY(-1px)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ottone);outline-offset:3px}
+
+header.top{background:var(--notte);color:var(--carta)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-family:Cinzel,serif;font-weight:700;font-size:22px;letter-spacing:.08em;color:var(--oro);text-decoration:none}
+.nav a.link{font-size:15px;color:var(--carta);opacity:.85;text-decoration:none}
+.hero{padding:72px 0 96px}
+.eyebrow{color:var(--oro);font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:20px}
+.hero h1{font-size:clamp(34px,5.6vw,58px);max-width:18ch;margin-bottom:24px}
+.hero p.sub{font-size:clamp(18px,2.2vw,21px);max-width:60ch;opacity:.9;margin-bottom:36px}
+.hero .note{margin-top:16px;font-size:14px;opacity:.7}
+
+section{padding:80px 0}
+section.alt{background:var(--carta-2)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
+.lead{max-width:62ch;color:var(--slate);margin-bottom:44px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border:1px solid #e6dcc2;border-radius:10px;padding:28px}
+.card h3{font-size:20px;margin-bottom:10px}
+.card p{color:var(--slate);font-size:16px}
+.num{font-family:Cinzel,serif;color:var(--ottone);font-size:34px;font-weight:700;display:block;margin-bottom:6px}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.col{border-radius:10px;padding:32px}
+.col.old{background:#fff;border:1px solid #e6dcc2}
+.col.new{background:var(--notte);color:var(--carta)}
+.col h3{font-size:22px;margin-bottom:18px}
+.col.new h3{color:var(--oro)}
+.col ul{list-style:none}
+.col li{padding:10px 0 10px 28px;position:relative;border-top:1px solid rgba(127,127,127,.2);font-size:16px}
+.col li:first-child{border-top:0}
+.col.old li::before{content:"×";position:absolute;left:4px;color:var(--rame);font-weight:700}
+.col.new li::before{content:"✓";position:absolute;left:4px;color:var(--oro);font-weight:700}
+
+.honest{background:var(--notte-2);color:var(--carta)}
+.honest h2{color:var(--oro)}
+.honest .lead{color:var(--carta);opacity:.85}
+.costs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:28px}
+.cost{border:1px solid rgba(241,210,122,.35);border-radius:10px;padding:22px}
+.cost b{display:block;color:var(--oro);margin-bottom:4px}
+.cost span{font-size:16px;opacity:.9}
+.honest .foot{font-size:16px;opacity:.85;max-width:62ch}
+
+details{background:#fff;border:1px solid #e6dcc2;border-radius:8px;margin-bottom:12px;padding:0 22px}
+summary{cursor:pointer;font-weight:600;padding:18px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--ottone);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding:0 0 18px;color:var(--slate);font-size:16px}
+
+.cta{background:var(--notte);color:var(--carta);text-align:center}
+.cta h2{color:var(--oro);margin-left:auto;margin-right:auto;max-width:20ch}
+.cta p{max-width:54ch;margin:0 auto 32px;opacity:.9}
+form{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+input[type=email]{flex:1 1 260px;padding:14px 16px;border-radius:6px;border:1px solid var(--slate);background:var(--carta);font:inherit;color:var(--notte)}
+.msg{margin-top:18px;min-height:1.6em;color:var(--oro);font-size:16px}
+.small{font-size:13px;opacity:.65;margin-top:20px}
+footer{background:var(--notte);color:var(--carta);opacity:.95;padding:28px 0;font-size:14px;border-top:1px solid rgba(241,210,122,.2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:760px){
+  body{font-size:17px}
+  .grid3,.compare,.costs{grid-template-columns:1fr}
+  .hero{padding:48px 0 64px}
+  section{padding:56px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="nav">
+      <a class="logo" href="#">OPSBURG</a>
+      <a class="link" href="#lista">Lista d'attesa</a>
+    </div>
+    <div class="hero">
+      <p class="eyebrow">Per le PMI</p>
+      <h1>Le app che ti servono, fatte come lavori tu.</h1>
+      <p class="sub">Descrivi cosa ti serve e Opsburg lo costruisce e lo mette online. Nessuna licenza software, nessun credito a sorpresa. Paghi il tuo cloud e il tuo abbonamento AI, e basta.</p>
+      <a class="btn" href="#lista">Entra in lista d'attesa</a>
+      <p class="note">La beta è in preparazione. Chi si iscrive entra per primo.</p>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Il tuo processo non sta dentro un gestionale standard.</h2>
+    <p class="lead">Fogli Excel, mail, tre programmi che non si parlano. Comprare un altro software vuol dire pagare cento funzioni per usarne cinque. Farlo sviluppare da una software house costa mesi e decine di migliaia di euro.</p>
+    <div class="grid3">
+      <div class="card"><span class="num">1</span><h3>Descrivi</h3><p>Spieghi il processo come lo spiegheresti a un collega: cosa entra, cosa deve succedere, chi deve vedere cosa.</p></div>
+      <div class="card"><span class="num">2</span><h3>Costruiamo</h3><p>L'AI scrive l'app. Tu la provi, chiedi modifiche a parole e la sistemi finché è giusta.</p></div>
+      <div class="card"><span class="num">3</span><h3>Va online</h3><p>L'app gira nel tuo cloud, con ambienti separati per provare e per lavorare davvero, e con i log per capire cosa succede.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Pagare il software non deve essere un'incognita.</h2>
+    <p class="lead">Molti strumenti di vibe coding fanno pagare a crediti. Il conto dipende da quante volte l'AI sbaglia e riprova, e a fine mese arriva la sorpresa.</p>
+    <div class="compare">
+      <div class="col old">
+        <h3>Come funziona di solito</h3>
+        <ul>
+          <li>Una licenza per ogni software, ogni utente, ogni anno</li>
+          <li>Crediti che finiscono quando il progetto cresce</li>
+          <li>Il tuo codice e i tuoi dati restano sulla piattaforma di qualcun altro</li>
+          <li>Se smetti di pagare, perdi l'app</li>
+        </ul>
+      </div>
+      <div class="col new">
+        <h3>Con Opsburg</h3>
+        <ul>
+          <li>Nessuna licenza software da pagare</li>
+          <li>Nessun credito a consumo: l'AI la paghi con il tuo abbonamento</li>
+          <li>Codice e dati nel tuo cloud, sotto il tuo controllo</li>
+          <li>Il codice è tuo e resta tuo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="honest">
+  <div class="wrap">
+    <h2>Cosa paghi davvero.</h2>
+    <p class="lead">Niente giri di parole: "gratis" non esiste. Esistono costi che puoi prevedere e costi che ti arrivano addosso. Questi sono quelli che restano.</p>
+    <div class="costs">
+      <div class="cost"><b>Il tuo cloud</b><span>Il server dove gira l'app, a un prezzo che vedi in anticipo sul tuo fornitore.</span></div>
+      <div class="cost"><b>Il tuo abbonamento AI</b><span>Quello che già usi o userai, a tariffa fissa. Non rivendiamo AI a consumo.</span></div>
+    </div>
+    <p class="foot">Il prezzo della piattaforma Opsburg sarà annunciato prima della beta. Se ci sono altri costi, li troverai scritti qui.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Il codice generato dall'AI va tenuto d'occhio. Ce ne occupiamo noi.</h2>
+    <p class="lead">Chi costruisce con l'AI senza controlli finisce con app fragili, e le PMI di solito non hanno un reparto IT che le sorvegli. Opsburg è pensato per questo: la parte tecnica resta nostra.</p>
+    <div class="grid3">
+      <div class="card"><h3>Prova prima di pubblicare</h3><p>Ambienti separati per testare e per lavorare. Una modifica sbagliata non tocca i dati veri.</p></div>
+      <div class="card"><h3>Vedi cosa succede</h3><p>Log e controllo dello stato dell'app, per capire un problema senza indovinare.</p></div>
+      <div class="card"><h3>Gestione inclusa</h3><p>Hosting e aggiornamenti non diventano un tuo lavoro. Chi non ha un IT non deve inventarsene uno.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Domande frequenti</h2>
+    <details><summary>Devo saper programmare?</summary><p>No. Descrivi cosa ti serve con parole tue e correggi il risultato a parole. Serve però sapere bene come funziona il tuo processo.</p></details>
+    <details><summary>Cosa significa "in locale"?</summary><p>Che l'app e i dati stanno nel tuo cloud e non su una piattaforma altrui. Non devi gestire server: di quello ci occupiamo noi.</p></details>
+    <details><summary>Quanto costa?</summary><p>Paghi il tuo cloud e il tuo abbonamento AI, più il prezzo della piattaforma, che annunceremo prima della beta. Nessun credito a consumo.</p></details>
+    <details><summary>E se smetto di usare Opsburg?</summary><p>Il codice dell'app è tuo. Puoi portarlo via e farlo girare altrove.</p></details>
+    <details><summary>È sicuro?</summary><p>Nessun software generato dall'AI lo è per magia, e per questo la piattaforma separa gli ambienti e tiene i log. Prima del lancio pubblicheremo cosa controlliamo e cosa resta a carico tuo.</p></details>
+    <details><summary>Quando posso provarlo?</summary><p>La beta è in preparazione. Chi è in lista d'attesa riceve l'invito per primo. Scriviamo solo per cose importanti.</p></details>
+  </div>
+</section>
+
+<section class="cta" id="lista">
+  <div class="wrap">
+    <h2>Entra tra i primi.</h2>
+    <p>Lascia la tua email. Ti scriviamo quando la beta apre e per poche altre cose importanti.</p>
+    <form id="waitlist" novalidate>
+      <label for="email" style="position:absolute;left:-9999px">Email</label>
+      <input id="email" name="email" type="email" placeholder="la.tua@azienda.it" required autocomplete="email">
+      <button class="btn" type="submit">Iscrivimi</button>
+    </form>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="small">Usiamo la tua email solo per questo. Puoi cancellarti quando vuoi.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>© 2026 Opsburg</span><span>team Opsburg</span></div>
+</footer>
+
+<script>
+// Da collegare: sostituire ENDPOINT con il servizio che raccoglie le iscrizioni.
+const ENDPOINT = "";
+document.getElementById("waitlist").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = document.getElementById("email").value.trim();
+  const msg = document.getElementById("msg");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Controlla l'email: sembra incompleta."; return; }
+  if (!ENDPOINT) { msg.textContent = "Il modulo non è ancora collegato."; return; }
+  try {
+    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, source:"lp-pmi"})});
+    msg.textContent = r.ok ? "Fatto. Ti scriviamo quando la beta apre." : "Qualcosa non ha funzionato. Riprova tra poco.";
+  } catch { msg.textContent = "Qualcosa non ha funzionato. Riprova tra poco."; }
+});
+</script>
+</body>
+</html>
