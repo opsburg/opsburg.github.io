@@ -20,7 +20,7 @@ body{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--notte);backgro
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.15;letter-spacing:.01em}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-.btn{display:inline-block;background:var(--oro);color:var(--notte);font-weight:600;text-decoration:none;padding:14px 28px;border-radius:6px;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,background .15s}
+.btn{display:inline-block;background:var(--oro);color:var(--notte);text-decoration:none;padding:14px 28px;border-radius:6px;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,background .15s}
 .btn:hover{background:#f7e19a;transform:translateY(-1px)}
 .btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ottone);outline-offset:3px}
 
@@ -79,6 +79,11 @@ details p{padding:0 0 18px;color:var(--slate);font-size:16px}
 form{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
 input[type=email]{flex:1 1 260px;padding:14px 16px;border-radius:6px;border:1px solid var(--slate);background:var(--carta);font:inherit;color:var(--notte)}
 .msg{margin-top:18px;min-height:1.6em;color:var(--oro);font-size:16px}
+.consent{flex:1 1 100%;display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;opacity:.85}
+.consent input{margin-top:4px;flex:none;width:18px;height:18px;accent-color:var(--oro)}
+.consent a,.small a{color:var(--oro)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.grecaptcha-badge{visibility:hidden}
 .small{font-size:13px;opacity:.65;margin-top:20px}
 footer{background:var(--notte);color:var(--carta);opacity:.95;padding:28px 0;font-size:14px;border-top:1px solid rgba(241,210,122,.2)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
@@ -192,10 +197,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <form id="waitlist" novalidate>
       <label for="email" style="position:absolute;left:-9999px">Email</label>
       <input id="email" name="email" type="email" placeholder="la.tua@azienda.it" required autocomplete="email">
-      <button class="btn" type="submit">Iscrivimi</button>
+      <button class="btn" type="submit" id="send">Iscrivimi</button>
+      <label class="consent"><input type="checkbox" id="consent" name="consent" required>
+        <span>Acconsento al trattamento della mia email per ricevere l'invito alla beta e le comunicazioni importanti su Opsburg. <a href="https://www.iubenda.com/privacy-policy/20257126" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
     </form>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
-    <p class="small">Usiamo la tua email solo per questo. Puoi cancellarti quando vuoi.</p>
+    <p class="small">Puoi cancellarti quando vuoi. Il modulo è protetto da reCAPTCHA: valgono la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> e i <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Termini di servizio</a> di Google.</p>
   </div>
 </section>
 
@@ -204,18 +211,48 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 </footer>
 
 <script>
-// Da collegare: sostituire ENDPOINT con il servizio che raccoglie le iscrizioni.
-const ENDPOINT = "";
+// Stesso endpoint del modulo /board: controlla reCAPTCHA e aggiunge il contatto alla lista d'attesa su Brevo.
+const ENDPOINT = "https://backoffice.opsburg.dev/api/waiting-list";
+const RECAPTCHA_SITE_KEY = "6Leznz8uAAAAAAYXw9XpiqhwYp3aWGfN9826rI0L";
+
+function loadRecaptcha() {
+  return new Promise((resolve, reject) => {
+    const ready = () => grecaptcha.ready(() => resolve(grecaptcha));
+    if (window.grecaptcha) return ready();
+    const s = document.createElement("script");
+    s.src = "https://www.google.com/recaptcha/api.js?render=" + RECAPTCHA_SITE_KEY;
+    s.onload = ready;
+    s.onerror = () => reject(new Error("reCAPTCHA non caricato"));
+    document.head.appendChild(s);
+  });
+}
+
 document.getElementById("waitlist").addEventListener("submit", async e => {
   e.preventDefault();
-  const email = document.getElementById("email").value.trim();
+  const email = document.getElementById("email");
+  const consent = document.getElementById("consent");
   const msg = document.getElementById("msg");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Controlla l'email: sembra incompleta."; return; }
-  if (!ENDPOINT) { msg.textContent = "Il modulo non è ancora collegato."; return; }
+  const send = document.getElementById("send");
+  if (!email.checkValidity() || !email.value.trim()) { msg.textContent = "Controlla l'email: sembra incompleta."; return; }
+  if (!consent.checked) { msg.textContent = "Per iscriverti serve il consenso al trattamento dell'email."; return; }
+  send.disabled = true;
+  msg.textContent = "Invio in corso";
   try {
-    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, source:"lp-pmi"})});
-    msg.textContent = r.ok ? "Fatto. Ti scriviamo quando la beta apre." : "Qualcosa non ha funzionato. Riprova tra poco.";
-  } catch { msg.textContent = "Qualcosa non ha funzionato. Riprova tra poco."; }
+    const g = await loadRecaptcha();
+    const recaptchaToken = await g.execute(RECAPTCHA_SITE_KEY, {action: "passenger_list"});
+    const r = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: email.value.trim(), role: "PMI", betaInterest: true, consent: true, recaptchaToken})
+    });
+    if (!r.ok) throw new Error(r.status);
+    msg.textContent = "Fatto. Ti scriviamo quando la beta apre.";
+    e.target.reset();
+  } catch {
+    msg.textContent = "Qualcosa non ha funzionato. Riprova tra poco.";
+  } finally {
+    send.disabled = false;
+  }
 });
 </script>
 </body>
