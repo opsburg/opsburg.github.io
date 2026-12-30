@@ -2,18 +2,19 @@
 
 import * as THREE from "three";
 import SceneMount from "./scene/SceneMount";
-import { COLORS, createStage, ease, makeAirship, makeAutomaton, run, seaOfClouds } from "./scene/kit";
+import { COLORS, ENGINE, createStage, ease, makeAirship, makeAutomaton, part, run, seaOfClouds, swap } from "./scene/kit";
 
 /*
- * The hero: Opsburg floating over a sea of clouds, at night or by day with the theme.
+ * The hero: Opsburg floating over a sea of clouds, at night or by day with the theme. The city is the
+ * "hero" model, laid out in Blender (blender/build.py): this file gives it its weather and its moving parts.
  * Every ten seconds a storm rolls in and lightning strikes a boiler house: its windows go dark and a red
  * lamp blinks. A brass automaton flies out of the clocktower, repairs it with a shower of sparks, the
  * lights come back and the lamp turns green. The city keeps flying. Plain three.js, no post-processing.
  */
 
-function build(container: HTMLDivElement, reducedMotion: boolean) {
-  const stage = createStage(container);
-  const { scene, camera, m, box, island, windowsOn, track, basic, mat } = stage;
+function build(container: HTMLDivElement, reducedMotion: boolean, library: THREE.Object3D) {
+  const stage = createStage(container, library);
+  const { scene, camera, track, basic, mat, piece, skin } = stage;
   const clouds = seaOfClouds(stage, 260);
 
   // Warm glow from the windows: strong at night, a hint by day
@@ -24,113 +25,73 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
   // ---------- the city ----------
   const city = new THREE.Group();
   scene.add(city);
-  city.add(island(6.2, 9));
+  const hero = piece("hero");
+  city.add(hero);
+  city.updateMatrixWorld(true);
+  /** Where a part of the model is, in the city's coordinates. */
+  const at = (node: THREE.Object3D) => city.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
 
-  // Clocktower: the control plane
-  const tower = box(1.5, 6, 1.5, m.wall);
-  tower.position.set(0, 3.5, 0);
-  windowsOn(tower, 1.5, 6, 1.5, 4, 2);
-  const roof = new THREE.Mesh(track(new THREE.ConeGeometry(1.25, 1.8, 4)), m.brass);
-  roof.position.set(0, 7.4, 0);
-  roof.rotation.y = Math.PI / 4;
-  const clockFace = new THREE.Mesh(track(new THREE.CircleGeometry(0.55, 24)), m.clock);
-  clockFace.position.set(0, 5.6, 0.77);
-  const handGeo = track(new THREE.BoxGeometry(0.05, 0.42, 0.02));
-  const hourHand = new THREE.Mesh(handGeo, m.dark);
-  hourHand.geometry.translate(0, 0.21, 0);
-  hourHand.position.set(0, 5.6, 0.79);
-  const minuteHand = new THREE.Mesh(handGeo, m.dark);
-  minuteHand.position.set(0, 5.6, 0.8);
-  minuteHand.scale.set(0.8, 1.3, 1);
-  city.add(tower, roof, clockFace, hourHand, minuteHand);
+  const hourHand = part(hero, "hand_hour");
+  const minuteHand = part(hero, "hand_minute");
+  const gear = part(hero, "hero_gear");
+  const smallGear = part(hero, "hero_gear_small");
 
-  // Boiler houses: the city's own engines, with chimneys and steam
-  const engines: THREE.MeshStandardMaterial[] = [];
-  const chimneyTops: THREE.Vector3[] = [];
-  // The second boiler is the one the storm strikes: its windows and engine can go dark
+  // The second boiler house is the one the storm strikes: its windows and its tank can go dark
+  const struck = part(hero, "hero_boiler_b");
   const struckWindowMat = basic(COLORS.window);
-  const boiler = (x: number, z: number, struck = false) => {
-    const house = box(2.2, 1.8, 1.8, m.wall);
-    house.position.set(x, 1.4, z);
-    windowsOn(house, 2.2, 1.8, 1.8, 1, 3, struck ? struckWindowMat : m.window);
-    const engineMat = mat({ color: COLORS.brass, emissive: COLORS.copper, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.35 });
-    engines.push(engineMat);
-    const tank = new THREE.Mesh(track(new THREE.CylinderGeometry(0.55, 0.55, 1.6, 12)), engineMat);
-    tank.rotation.z = Math.PI / 2;
-    tank.position.set(x, 2.6, z);
-    city.add(house, tank);
-    for (const dx of [-0.6, 0.5]) {
-      const chimney = new THREE.Mesh(track(new THREE.CylinderGeometry(0.16, 0.2, 1.6, 8)), m.copper);
-      chimney.position.set(x + dx, 3.1, z - 0.4);
-      city.add(chimney);
-      chimneyTops.push(new THREE.Vector3(x + dx, 3.95, z - 0.4));
-    }
-  };
-  boiler(-3.2, 1.2);
-  boiler(3.1, 1.6, true);
-  const struckEngine = engines[1];
+  const struckEngine = mat(ENGINE);
+  swap(struck, skin.window, struckWindowMat);
+  swap(struck, skin.engine, struckEngine);
+  const STRIKE = at(part(struck, "roof"));
+  // The automaton waits beside the clocktower's spire
+  const HOME = at(part(hero, "top")).add(new THREE.Vector3(1.0, -0.9, 0.6));
 
-  // Factory with a sawtooth roof, and a brass vault dome
-  const factory = box(2.6, 1.5, 1.6, m.wall);
-  factory.position.set(-2.6, 1.25, -2.4);
-  windowsOn(factory, 2.6, 1.5, 1.6, 1, 4);
-  city.add(factory);
-  for (let i = 0; i < 3; i++) {
-    const tooth = new THREE.Mesh(track(new THREE.CylinderGeometry(0, 0.5, 0.8, 3)), m.copper);
-    tooth.rotation.z = Math.PI / 2;
-    tooth.position.set(-3.5 + i * 0.85, 2.3, -2.4);
-    city.add(tooth);
-  }
-  const vault = new THREE.Mesh(track(new THREE.SphereGeometry(1.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), m.brass);
-  vault.position.set(2.6, 0.5, -2.2);
-  const vaultBase = new THREE.Mesh(track(new THREE.CylinderGeometry(1.15, 1.15, 0.6, 12)), m.wall);
-  vaultBase.position.set(2.6, 0.5, -2.2);
-  city.add(vaultBase, vault);
+  const chimneyTops: THREE.Vector3[] = [];
+  hero.traverse((child) => {
+    if (/__steam_\d$/.test(child.name)) chimneyTops.push(at(child));
+  });
 
-  // The big brass gear on the island's face
-  const gear = new THREE.Group();
-  gear.add(new THREE.Mesh(track(new THREE.TorusGeometry(1.4, 0.32, 8, 24)), m.brass));
-  const toothGeo = track(new THREE.BoxGeometry(0.42, 0.55, 0.45));
-  for (let i = 0; i < 12; i++) {
-    const t = new THREE.Mesh(toothGeo, m.brass);
-    const a = (i / 12) * Math.PI * 2;
-    t.position.set(Math.cos(a) * 1.85, Math.sin(a) * 1.85, 0);
-    t.rotation.z = a;
-    gear.add(t);
-  }
-  gear.add(new THREE.Mesh(track(new THREE.CylinderGeometry(0.45, 0.45, 0.5, 12)).rotateX(Math.PI / 2), m.copper));
-  gear.position.set(1.6, -2.4, 5.1);
-  city.add(gear);
+  // The alarm lamp on the struck boiler's mast: red while broken, green once repaired
+  const lampMat = basic(COLORS.red);
+  const lamp = new THREE.Mesh(track(new THREE.SphereGeometry(0.2, 10, 8)), lampMat);
+  lamp.position.copy(at(part(struck, "lamp")));
+  city.add(lamp);
+
+  stage.fuse(hero, [hourHand, minuteHand, gear, smallGear]);
 
   // Satellite islands: observatory and lightning spire
   const satellites: { group: THREE.Group; base: THREE.Vector3; phase: number }[] = [];
-  const obs = island(2.2, 3.4);
-  const obsBody = new THREE.Mesh(track(new THREE.CylinderGeometry(0.8, 0.9, 1.2, 10)), m.wall);
-  obsBody.position.y = 1.1;
-  const obsDome = new THREE.Mesh(track(new THREE.SphereGeometry(0.85, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), m.brass);
-  obsDome.position.y = 1.7;
-  const scope = new THREE.Mesh(track(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 8)), m.cream);
-  scope.position.set(0.4, 2.3, 0);
-  scope.rotation.z = -0.8;
-  obs.add(obsBody, obsDome, scope);
-  scene.add(obs);
+  const satellite = (radius: number, depth: number, model: string, base: THREE.Vector3, phase: number) => {
+    const group = stage.island(radius, depth);
+    const building = piece(model);
+    building.position.y = 0.5;
+    group.add(building);
+    scene.add(group);
+    satellites.push({ group, base, phase });
+  };
   // High and far back, so it stays clear of the headline
-  satellites.push({ group: obs, base: new THREE.Vector3(-8.5, 9, -14), phase: 1.3 });
+  satellite(2.2, 3.4, "observatory", new THREE.Vector3(-8.5, 9, -14), 1.3);
+  satellite(1.8, 3, "spire", new THREE.Vector3(10.5, 4, -6), 2.6);
 
-  const spireIsland = island(1.8, 3);
-  const spire = new THREE.Mesh(track(new THREE.ConeGeometry(0.35, 4.5, 6)), m.brass);
-  spire.position.y = 2.6;
-  spireIsland.add(spire);
-  scene.add(spireIsland);
-  satellites.push({ group: spireIsland, base: new THREE.Vector3(10.5, 4, -6), phase: 2.6 });
+  // Loose rocks drifting around the city
+  const rocks = (
+    [
+      ["rock_a", 8.4, -4.6, 2.5, 1.2],
+      ["rock_b", 9.6, -2.2, -1.5, 0.9],
+      ["rock_a", 6.8, 8.2, -10, 1.5],
+      ["rock_b", -5.2, -7.4, -5, 1.4],
+    ] as const
+  ).map(([model, x, y, z, size], i) => {
+    const rock = piece(model);
+    rock.scale.setScalar(size);
+    scene.add(rock);
+    return { rock, base: new THREE.Vector3(x, y, z), phase: i * 1.7 };
+  });
 
   const { group: airship, propeller } = makeAirship(stage);
   scene.add(airship);
 
   // ---------- the storm and the automaton ----------
-  const STRIKE = new THREE.Vector3(3.1, 3.2, 1.6); // the struck boiler's roof, in city coordinates
-  const HOME = new THREE.Vector3(0, 8.6, 0.8); // above the clocktower
-
   // A dark cloud that drifts in over the boiler
   const storm = new THREE.Group();
   const stormMat = track(new THREE.MeshStandardMaterial({ color: 0x2b3445, roughness: 1, flatShading: true, transparent: true, opacity: 0.95 }));
@@ -150,32 +111,30 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
     storm.add(puff);
   });
   city.add(storm);
+  // Low enough to stay in the frame under the navigation, and off to the side of the clocktower
+  const STORM_HEIGHT = 8.9;
+  const STORM_ASIDE = 1.3;
 
   // The bolt: a zigzag from the cloud to the roof
   const boltPath = new THREE.CurvePath<THREE.Vector3>();
   const boltPoints = [
-    new THREE.Vector3(3.4, 10, 1.6),
-    new THREE.Vector3(2.6, 8.3, 1.7),
-    new THREE.Vector3(3.7, 6.9, 1.5),
-    new THREE.Vector3(2.8, 5.2, 1.7),
-    new THREE.Vector3(3.3, 4.2, 1.6),
-    STRIKE.clone(),
-  ];
+    [0.3, 1],
+    [-0.5, 0.78],
+    [0.6, 0.58],
+    [-0.3, 0.34],
+    [0.2, 0.14],
+    [0, 0],
+  ].map(([dx, up], i) => new THREE.Vector3(STRIKE.x + dx, STRIKE.y + (STORM_HEIGHT - 1 - STRIKE.y) * up, STRIKE.z + (i % 2 ? 0.1 : -0.1) * Math.sign(up)));
   for (let i = 0; i < boltPoints.length - 1; i++) boltPath.add(new THREE.LineCurve3(boltPoints[i], boltPoints[i + 1]));
   const boltMat = basic(0xe8f4ff, { transparent: true, opacity: 0 });
   const bolt = new THREE.Mesh(track(new THREE.TubeGeometry(boltPath, 40, 0.09, 5, false)), boltMat);
   city.add(bolt);
   const flash = new THREE.PointLight(0xcfe3ff, 0, 40, 1.5);
-  flash.position.set(3.1, 6, 3);
+  flash.position.set(STRIKE.x, STRIKE.y + 3, STRIKE.z + 1.4);
   city.add(flash);
 
-  // The alarm lamp on the struck boiler: red while broken, green once repaired
-  const lampMat = basic(COLORS.red);
-  const lamp = new THREE.Mesh(track(new THREE.SphereGeometry(0.2, 10, 8)), lampMat);
-  lamp.position.set(4.05, 2.55, 2.4);
-  city.add(lamp);
-
   const { group: automaton, ring } = makeAutomaton(stage);
+  automaton.scale.setScalar(1.25);
   automaton.position.copy(HOME);
   city.add(automaton);
 
@@ -190,7 +149,7 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
   // Steam from the chimneys
   const steamGeo = track(new THREE.SphereGeometry(0.22, 6, 4));
   const steamMat = track(new THREE.MeshStandardMaterial({ color: 0xd9d2c3, transparent: true, opacity: 0.5, flatShading: true }));
-  const steam = Array.from({ length: 36 }, (_, i) => {
+  const steam = Array.from({ length: 40 }, (_, i) => {
     const mesh = new THREE.Mesh(steamGeo, steamMat);
     city.add(mesh);
     return { mesh, source: chimneyTops[i % chimneyTops.length], offset: Math.random() };
@@ -214,7 +173,7 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
     // The storm drifts in from the right, then leaves to the left and fades
     const arrive = ease(p / 2);
     const leave = ease((p - 6) / 3.5);
-    storm.position.set(STRIKE.x + (1 - arrive) * 14 - leave * 16, 11 + leave * 2, STRIKE.z);
+    storm.position.set(STRIKE.x + STORM_ASIDE + (1 - arrive) * 14 - leave * 16, STORM_HEIGHT + leave * 2, STRIKE.z);
     stormMat.opacity = 0.95 * arrive * (1 - leave);
     storm.visible = stormMat.opacity > 0.02;
 
@@ -225,8 +184,8 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
 
     // Broken, then repaired
     const broken = p >= 2.2 && p < 7;
-    struckWindowMat.color.setHex(broken ? COLORS.rockDark : COLORS.window);
-    struckEngine.emissiveIntensity = broken ? 0 : 0.4;
+    struckWindowMat.color.setHex(broken ? COLORS.dim : COLORS.window);
+    struckEngine.emissiveIntensity = broken ? 0 : (ENGINE.emissiveIntensity ?? 0);
     if (broken) {
       lamp.visible = Math.sin(p * 9) > 0;
       lampMat.color.setHex(COLORS.red);
@@ -248,7 +207,7 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
     } else {
       automaton.position.set(HOME.x, HOME.y + Math.sin(t * 2) * 0.1, HOME.z);
     }
-    ring.rotation.z = t * 6;
+    ring.rotation.y = t * 6;
     automaton.lookAt(camera.position);
 
     const repairing = p >= 4.4 && p < 6.8;
@@ -268,10 +227,16 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
     city.position.y = Math.sin(t * 0.6) * 0.35;
     city.rotation.y = Math.sin(t * 0.15) * 0.08;
     gear.rotation.z = t * 0.5;
+    // Nine teeth against fourteen: the small one turns the other way, faster
+    smallGear.rotation.z = 0.2 - t * 0.5 * (14 / 9);
     hourHand.rotation.z = -t * 0.05;
     minuteHand.rotation.z = -t * 0.6;
     satellites.forEach((s) => {
       s.group.position.set(s.base.x, s.base.y + Math.sin(t * 0.7 + s.phase) * 0.5, s.base.z);
+    });
+    rocks.forEach((r) => {
+      r.rock.position.set(r.base.x, r.base.y + Math.sin(t * 0.5 + r.phase) * 0.4, r.base.z);
+      r.rock.rotation.y = t * 0.1 + r.phase;
     });
     const a = t * 0.12;
     airship.position.set(Math.cos(a) * 14, 9 + Math.sin(t * 0.5) * 0.6, Math.sin(a) * 9 - 2);
