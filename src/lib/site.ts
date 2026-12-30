@@ -58,29 +58,29 @@ export const PASSENGER_ROLES = [
 
 export const TAGLINE = "Keep your cloud up and running. Play it like a city.";
 export const DESCRIPTION =
-  "Opsburg builds and ships your apps and AI agents, from the repository to your Kubernetes. Then it turns running them into a game: every service is a building, every deploy an airship, every incident a storm. Your team keeps the city flying, and your cloud stays up.";
+  "Opsburg builds and ships your apps and AI agents, from the repository to your own servers or your Kubernetes. Running them is designed as a game: every service is a building, every deploy an airship, every incident a storm. Your team keeps the city flying, and your cloud stays up.";
 
 /** What the platform does, before any game. */
 export const PLATFORM = [
   {
     name: "Build",
-    real: "Apps and AI agents from templates",
-    text: "Describe the service or the agent you need. Opsburg creates the repository on GitHub, GitLab or Azure DevOps, from a proven template, CI included.",
+    real: "Apps from templates, changed by asking",
+    text: "Describe what you need and the AI plans the parts. Opsburg creates each repository on GitHub or GitLab from a template, ours or your own, build pipeline included. To change the code, you ask. An agent works on its own branch, and a person applies the proposal.",
   },
   {
     name: "Ship",
-    real: "One click to your Kubernetes",
-    text: "A tag builds the image and registers the version. One click deploys it through GitOps and Argo CD, in every environment, with rollback.",
+    real: "To your servers or your Kubernetes",
+    text: "A tag builds the image and registers the version. One click deploys it: to virtual machines with Docker, or to Kubernetes through GitOps and Argo CD. One environment after the other, with rollback.",
   },
   {
     name: "Run",
-    real: "Logs, health, AI that helps",
-    text: "Live state, logs and incidents for every service. AI agents read the logs, propose the fix and wait for your approval before touching production.",
+    real: "Versions, logs, agents that propose",
+    text: "See which version runs in each environment, with deploy health and searchable logs on Kubernetes. AI agents are designed to run on a schedule and propose their changes as pull requests. Still on the workbench: agents that read the logs, and incidents that arrive as storms.",
   },
   {
     name: "Your rules",
-    real: "SSO, roles, your models",
-    text: "Your single sign-on, your roles, your AI models, your cloud. Self-host it, or connect it to your AI client through MCP.",
+    real: "Roles, your AI models, your servers",
+    text: "People sign in with GitHub, Google or Microsoft, and roles decide who builds and who deploys to production. You choose the AI models and set a monthly limit for each person. Opsburg is designed to be self-hosted and to work with your AI client through MCP.",
   },
 ] as const;
 
@@ -89,15 +89,15 @@ export const CITY = [
   { building: "Clocktower", real: "Control plane", text: "The heart of the city. It keeps every gear in time." },
   { building: "Boiler House", real: "Compute node", text: "Burns coal, makes steam. More boilers, more capacity." },
   { building: "Factory", real: "Service", text: "Where the actual work gets done, one assembly line per app." },
-  { building: "Vault", real: "Database", text: "Thick walls, heavy doors. What goes in must come back out." },
+  { building: "Vault", real: "Database", text: "Thick walls, heavy doors. Every environment gets its own, created on the database servers you connected." },
   { building: "Telegraph", real: "Message queue and logs", text: "Messages hop from tower to tower, and every one leaves a line on the tape." },
-  { building: "Observatory", real: "Monitoring", text: "Watches the sky so you see the storm before it hits." },
+  { building: "Observatory", real: "Monitoring", text: "Watches the sky: which version runs where, and what the logs say. The goal is to see the storm before it hits." },
   { building: "Airship", real: "Deploy", text: "Carries a new version from the shipyard to every island." },
-  { building: "Automaton", real: "AI agent", text: "Flies out to repair what a storm broke, and asks before it touches production." },
+  { building: "Automaton", real: "AI agent", text: "Proposes changes and asks a person before anything reaches production. It is designed to fly out and repair what a storm broke." },
 ] as const;
 
 export const FORCES = [
-  { name: "Storms", real: "Incidents", text: "They roll in without warning. Weather them fast and the city keeps its streak." },
+  { name: "Storms", real: "Incidents", text: "Not in the game yet. An incident is designed to roll in as a storm: weather it fast and the city keeps its streak." },
   { name: "Pressure", real: "Load", text: "Too much steam in the pipes and something bursts. Too little and the city stalls." },
   { name: "Coal", real: "Cost", text: "Every boiler burns it. A good mayor knows where every lump goes." },
 ] as const;
@@ -106,18 +106,18 @@ export const FORCES = [
 export const GAME = [
   {
     name: "Uptime streaks",
-    text: "Every day the city stays in the air adds to the streak. A storm you weather fast keeps it alive.",
+    text: "Every day the city stays in the air will add to the streak. Weather a storm fast and the streak stays alive.",
   },
   {
     name: "Missions",
-    text: "Real chores turned into missions: patch the vaults, retire the old airships, add a reserve boiler before the season of storms.",
+    text: "Setting up a city is already four missions. Next, real chores become missions too: patch the vaults, retire the old airships, add a reserve boiler before the season of storms.",
   },
   {
     name: "Storm drills",
-    text: "Rehearse an incident on purpose and see who repairs it first. Better drills, shorter real storms.",
+    text: "The plan: rehearse an incident on purpose, in daylight, with nobody on the pager. Better drills, shorter real storms.",
   },
   {
     name: "A city that grows",
-    text: "Every service, environment and team adds a building. The city is the picture of your platform, for everyone to see.",
+    text: "The city is your organization, and every project is a world around it. It is the picture of your platform, for everyone to see.",
   },
 ] as const;

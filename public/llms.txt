@@ -1,24 +1,25 @@
 # Opsburg
 
-> Keep your cloud up and running. Play it like a city. Opsburg builds and ships your apps and AI agents, from the repository to your Kubernetes, and turns running them into a game: every service is a building, every deploy an airship, every incident a storm.
+> Keep your cloud up and running. Play it like a city. Opsburg builds and ships your apps and AI agents, from the repository to your own servers or your Kubernetes. Running them is designed as a game: every service is a building, every deploy an airship, every incident a storm.
 
 ## The platform
 
-- Build: apps and AI agents from templates, with repositories on GitHub, GitLab or Azure DevOps and CI included
-- Ship: a tag builds and registers the version; one click deploys it through GitOps and Argo CD, with rollback
-- Run: live state, logs and incidents; AI agents read logs and propose fixes, waiting for approval before touching production
-- Your rules: single sign-on, roles, your AI models, self-hosted, MCP server for AI clients
+- Build: apps from templates, with repositories on GitHub or GitLab and a build pipeline included. Code changes are asked in plain words: an AI agent works on a branch of its own and a person applies the proposal
+- Ship: a tag builds and registers the version; one click deploys it to virtual machines with Docker, or to Kubernetes through GitOps and Argo CD, one environment after the other, with rollback
+- Run: which version runs in each environment, deploy health and searchable logs on Kubernetes. AI agents are designed to run on a schedule and propose changes as pull requests. Not built yet: agents that read the logs, incidents as storms
+- Your rules: sign-in with GitHub, Google or Microsoft, roles, your AI models with a monthly limit per person. Designed to be self-hosted and to work with AI clients through an MCP server
+- Databases and storage: each environment of an app gets its own database or bucket, created on the servers you connected. Opsburg doesn't install the database server
 
 ## The game
 
-- Uptime streaks, missions for real chores, storm drills, a city that grows with your platform
-- Why: keeping a cloud up is invisible work. A city makes it visible, missions break chores into steps, drills make recovery practice safe. The streak belongs to the team: no ranking of people, no points for busywork. Details: https://opsburg.dev/gamified-devops
+- Setting up a city is four missions, and each one raises a piece of it. Designed and not built yet: uptime streaks, missions for real chores, storm drills
+- Why: keeping a cloud up is invisible work. A city makes it visible, missions break chores into steps, drills make recovery practice safe. The streak is designed to belong to the team: nobody is blamed for a storm, no points for busywork. Details: https://opsburg.dev/gamified-devops
 
 ## Vibe coding, governed
 
-- Anyone can describe an app or agent and AI agents build it, from a template the platform team approved
-- Every change passes tests, security scans and policies; production waits for a human approval
-- Deployed through GitOps to your Kubernetes, behind your single sign-on, with your AI models and cost limits
+- Anyone can describe an app and an AI agent builds it, from a template the platform team approved
+- The agent proposes on a branch of its own and a person applies. Tests, security scans and policies are designed as gates on every change; production waits for someone with the right role
+- Deployed to your virtual machines or your Kubernetes, with your AI models and a monthly limit per person
 - Details: https://opsburg.dev/vibe-coding
 
 ## The city
@@ -33,7 +34,7 @@
 - Automaton: AI agent
 - Storm: incident; pressure: load; coal: cost
 
-Status: in development, not playable yet.
+Status: in the workshop, not playable yet.
 
 ## Links
 
@@ -41,5 +42,6 @@ Status: in development, not playable yet.
 - Why gamified DevOps: https://opsburg.dev/gamified-devops
 - Vibe coding, governed: https://opsburg.dev/vibe-coding
 - FAQ: https://opsburg.dev/faq
+- Passenger list: https://opsburg.dev/board
 - Design system: https://opsburg.dev/design-system/
 - GitHub: https://github.com/opsburg

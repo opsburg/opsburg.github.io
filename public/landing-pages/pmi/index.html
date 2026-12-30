@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Opsburg per le PMI: le tue app su misura, senza licenze e senza crediti a sorpresa</title>
-<meta name="description" content="Descrivi cosa ti serve e Opsburg costruisce e mette online la tua app. Nessuna licenza software, nessun credito a consumo: paghi il tuo cloud e il tuo abbonamento AI.">
+<meta name="description" content="Descrivi cosa ti serve e Opsburg costruisce e mette online la tua app. Nessuna licenza software: paghi il tuo cloud e il consumo AI, direttamente al fornitore e con un tetto mensile.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +40,7 @@ h2{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
 .lead{max-width:62ch;color:var(--slate);margin-bottom:44px}
 
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid3.grid2{grid-template-columns:repeat(2,1fr)}
 .card{background:#fff;border:1px solid #e6dcc2;border-radius:10px;padding:28px}
 .card h3{font-size:20px;margin-bottom:10px}
 .card p{color:var(--slate);font-size:16px}
@@ -90,7 +91,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
 @media (max-width:760px){
   body{font-size:17px}
-  .grid3,.compare,.costs{grid-template-columns:1fr}
+  .grid3,.grid3.grid2,.compare,.costs{grid-template-columns:1fr}
   .hero{padding:48px 0 64px}
   section{padding:56px 0}
 }
@@ -108,7 +109,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <div class="hero">
       <p class="eyebrow">Per le PMI</p>
       <h1>Le app che ti servono, fatte come lavori tu.</h1>
-      <p class="sub">Descrivi cosa ti serve e Opsburg lo costruisce e lo mette online. Nessuna licenza software, nessun credito a sorpresa. Paghi il tuo cloud e il tuo abbonamento AI, e basta.</p>
+      <p class="sub">Descrivi cosa ti serve e Opsburg lo costruisce e lo mette online. Nessuna licenza software, nessun credito a sorpresa. Paghi il tuo cloud e il consumo AI, con un tetto che decidi tu.</p>
       <a class="btn" href="#lista">Entra in lista d'attesa</a>
       <p class="note">La beta è in preparazione. Chi si iscrive entra per primo.</p>
     </div>
@@ -145,7 +146,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
         <h3>Con Opsburg</h3>
         <ul>
           <li>Nessuna licenza software da pagare</li>
-          <li>Nessun credito a consumo: l'AI la paghi con il tuo abbonamento</li>
+          <li>L'AI la paghi direttamente al fornitore, senza ricarichi nostri. Puoi mettere un tetto mensile a ogni persona</li>
           <li>Codice e dati nel tuo cloud, sotto il tuo controllo</li>
           <li>Il codice è tuo e resta tuo</li>
         </ul>
@@ -160,7 +161,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <p class="lead">Niente giri di parole: "gratis" non esiste. Esistono costi che puoi prevedere e costi che ti arrivano addosso. Questi sono quelli che restano.</p>
     <div class="costs">
       <div class="cost"><b>Il tuo cloud</b><span>Il server dove gira l'app, a un prezzo che vedi in anticipo sul tuo fornitore.</span></div>
-      <div class="cost"><b>Il tuo abbonamento AI</b><span>Quello che già usi o userai, a tariffa fissa. Non rivendiamo AI a consumo.</span></div>
+      <div class="cost"><b>Il consumo AI, sul tuo conto e con un tetto</b><span>Lo paghi al fornitore che scegli, in base all'uso. Il tetto mensile lo decidi tu, persona per persona.</span></div>
     </div>
     <p class="foot">Il prezzo della piattaforma Opsburg sarà annunciato prima della beta. Se ci sono altri costi, li troverai scritti qui.</p>
   </div>
@@ -170,10 +171,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   <div class="wrap">
     <h2>Il codice generato dall'AI va tenuto d'occhio. Ce ne occupiamo noi.</h2>
     <p class="lead">Chi costruisce con l'AI senza controlli finisce con app fragili, e le PMI di solito non hanno un reparto IT che le sorvegli. Opsburg è pensato per questo: la parte tecnica resta nostra.</p>
-    <div class="grid3">
+    <div class="grid3 grid2">
       <div class="card"><h3>Prova prima di pubblicare</h3><p>Ambienti separati per testare e per lavorare. Una modifica sbagliata non tocca i dati veri.</p></div>
       <div class="card"><h3>Vedi cosa succede</h3><p>Log e controllo dello stato dell'app, per capire un problema senza indovinare.</p></div>
-      <div class="card"><h3>Gestione inclusa</h3><p>Hosting e aggiornamenti non diventano un tuo lavoro. Chi non ha un IT non deve inventarsene uno.</p></div>
     </div>
   </div>
 </section>
@@ -183,7 +183,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <h2>Domande frequenti</h2>
     <details><summary>Devo saper programmare?</summary><p>No. Descrivi cosa ti serve con parole tue e correggi il risultato a parole. Serve però sapere bene come funziona il tuo processo.</p></details>
     <details><summary>Cosa significa "in locale"?</summary><p>Che l'app e i dati stanno nel tuo cloud e non su una piattaforma altrui. Non devi gestire server: di quello ci occupiamo noi.</p></details>
-    <details><summary>Quanto costa?</summary><p>Paghi il tuo cloud e il tuo abbonamento AI, più il prezzo della piattaforma, che annunceremo prima della beta. Nessun credito a consumo.</p></details>
+    <details><summary>Quanto costa?</summary><p>Paghi il tuo cloud e il consumo AI, direttamente al fornitore e con un tetto mensile, più il prezzo della piattaforma, che annunceremo prima della beta.</p></details>
     <details><summary>E se smetto di usare Opsburg?</summary><p>Il codice dell'app è tuo. Puoi portarlo via e farlo girare altrove.</p></details>
     <details><summary>È sicuro?</summary><p>Nessun software generato dall'AI lo è per magia, e per questo la piattaforma separa gli ambienti e tiene i log. Prima del lancio pubblicheremo cosa controlliamo e cosa resta a carico tuo.</p></details>
     <details><summary>Quando posso provarlo?</summary><p>La beta è in preparazione. Chi è in lista d'attesa riceve l'invito per primo. Scriviamo solo per cose importanti.</p></details>

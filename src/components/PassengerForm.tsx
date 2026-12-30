@@ -98,7 +98,7 @@ export default function PassengerForm() {
       </div>
       <label className="flex gap-3 text-ink">
         <input name="kubernetes" type="checkbox" className="mt-1 accent-brass" />
-        <span>My team runs Kubernetes today. The beta starts by connecting a cluster, so this tells us who can try it first.</span>
+        <span>My team runs Kubernetes today. It isn&apos;t required: Opsburg also deploys to virtual machines, and this tells us which setup to prepare.</span>
       </label>
       <label className="flex gap-3 text-ink">
         <input name="beta" type="checkbox" className="mt-1 accent-brass" />

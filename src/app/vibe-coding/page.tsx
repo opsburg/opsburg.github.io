@@ -22,7 +22,7 @@ import WorkshopScene from "@/components/WorkshopScene";
 export const metadata: Metadata = {
   title: "Vibe coding for everyone, governed",
   description:
-    "Anyone in the company can describe an app or an AI agent and watch it get built. Opsburg makes sure it starts from your templates, passes your checks, waits for the right approval and runs on your cloud.",
+    "Anyone in the company can describe an app and watch it get built. Opsburg is designed to make sure it starts from your templates, passes your checks, waits for the right approval and runs on your cloud.",
   alternates: { canonical: "/vibe-coding" },
 };
 
@@ -53,32 +53,32 @@ const STEPS = [
   {
     icon: ScrollText,
     title: "Start from an approved template",
-    text: "The platform team owns the templates: stack, sign-on, logging, database. Nobody starts from a blank page or a random tutorial.",
+    text: "The platform team owns the templates and decides the stack. Nobody starts from a blank page or a random tutorial.",
   },
   {
     icon: Bot,
-    title: "Describe it, the agents build it",
-    text: "Say what you need. AI agents, on the models your company chose, write the code in a real repository on GitHub, GitLab or Azure DevOps, CI included.",
+    title: "Describe it, the agent builds it",
+    text: "Say what you need. The AI plans the parts, then a coding agent, on the models your company chose, writes the code in a real repository on GitHub or GitLab. It works on a branch of its own and shows you a proposal.",
   },
   {
     icon: ShieldCheck,
     title: "Checks on every change",
-    text: "Tests, security scans and your policies run before anything moves. A failed gate stops the airship, not the person: the agent reads the error and fixes it.",
+    text: "The gates are designed to run on every change: build and tests in a sandbox, security scans, your policies. A failed gate stops the airship, not the person: the agent reads the error and tries again.",
   },
   {
     icon: UserCheck,
     title: "A person approves production",
-    text: "Builders try things freely in their own environment. What reaches production waits for someone with the right role.",
+    text: "The agent proposes, a person applies. Builders try things freely in a test environment, and what reaches production waits for someone with the right role.",
   },
   {
     icon: Ship,
-    title: "Shipped through GitOps",
-    text: "Approved versions are deployed by Argo CD to your Kubernetes, behind your single sign-on, with rollback one click away.",
+    title: "Shipped to your servers",
+    text: "Approved versions go to your virtual machines with Docker, or to your Kubernetes through GitOps and Argo CD. The version before stays one click away.",
   },
   {
     icon: Building2,
     title: "It joins the city",
-    text: "The new app gets a building, an owner, logs and alerts. When it needs care, its owner gets a mission, not a surprise.",
+    text: "The new app gets a building, with its versions and environments in view. The plan for later: when it needs care, its owner gets a mission, not a surprise.",
   },
 ] as const;
 
@@ -86,23 +86,23 @@ const FOR_BUILDERS = [
   "Build what you need without waiting months in a backlog",
   "No servers, keys or YAML to learn",
   "A live link to share as soon as it is approved",
-  "Automatons that help when something breaks",
+  "A database and a place for files, created for each environment",
 ] as const;
 
 const FOR_PLATFORM = [
   "Every app starts from a template you own",
-  "Every change passes your checks",
+  "Every AI change is a proposal on a branch of its own",
   "Production only after the right approval",
-  "One map of what runs, who owns it and what it costs",
+  "One map of what runs where, and in which version",
 ] as const;
 
 const WALLS = [
-  { icon: Fingerprint, title: "Single sign-on and roles", text: "Who can build, who can approve, who can see. Your identity provider decides." },
+  { icon: Fingerprint, title: "Sign-in and roles", text: "People sign in with GitHub, Google or Microsoft. Roles decide who can build, who can approve and who can only look." },
   { icon: Cpu, title: "Your AI models", text: "Agents use only the providers and models you allow, with your keys." },
   { icon: KeyRound, title: "Secrets out of the code", text: "Keys are set on the platform by the people allowed to, never pasted into a prompt." },
-  { icon: Coins, title: "Coal budgets", text: "Each workshop has a cost limit, so a weekend experiment doesn't burn the month's budget." },
-  { icon: ScrollText, title: "Everything on the tape", text: "Every build, check, approval and deploy is recorded, with who did it and when." },
-  { icon: Server, title: "On your cloud", text: "Self-hosted on your Kubernetes. The apps your people build never leave it." },
+  { icon: Coins, title: "Coal budgets", text: "Each person has a monthly AI limit, so a weekend experiment doesn't burn the month's budget." },
+  { icon: ScrollText, title: "Everything on the tape", text: "Every change made through the console leaves a line: who, where and when. A page to read the tape is still on the drawing board." },
+  { icon: Server, title: "On your cloud", text: "Apps run on your own virtual machines or your Kubernetes, and the code stays in your Git. One call goes outside: the AI model, at the provider you chose." },
 ] as const;
 
 export default function VibeCodingPage() {
@@ -117,9 +117,9 @@ export default function VibeCodingPage() {
             Vibe coding for everyone. <span className="brass-text">Governed.</span>
           </h1>
           <p className="text-ink text-lg mt-6">
-            Anyone in the company can describe an app or an agent and watch it get built. Opsburg makes sure it starts from
-            your templates, passes your checks, waits for the right approval and runs on your cloud, not on someone&apos;s
-            laptop.
+            Anyone in the company can describe an app and watch it get built. Opsburg is designed to make sure it starts
+            from your templates, passes your checks, waits for the right approval and runs on your cloud, not on
+            someone&apos;s laptop.
           </p>
           <FollowButtons className="mt-8" />
           <a href="#how" className="inline-block mt-5 text-ink hover:text-cream underline underline-offset-4">

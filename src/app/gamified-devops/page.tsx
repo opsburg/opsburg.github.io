@@ -7,7 +7,7 @@ import StreakScene from "@/components/StreakScene";
 export const metadata: Metadata = {
   title: "Why gamified DevOps",
   description:
-    "Keeping a cloud up is invisible work: chores get postponed, incidents are rehearsed live, knowledge sits in a few heads. Opsburg turns it into a city your team can see, share and want to look after.",
+    "Keeping a cloud up is invisible work: chores get postponed, incidents are rehearsed live, knowledge sits in a few heads. Opsburg is designed to turn it into a city your team can see, share and want to look after.",
   alternates: { canonical: "/gamified-devops" },
 };
 
@@ -79,11 +79,11 @@ const MISSIONS = [
 const NOT = [
   {
     title: "Not a leaderboard of people",
-    text: "The streak belongs to the city, which means the team. Nobody is ranked, and nobody is blamed for the storm.",
+    text: "The streak is designed to belong to the city, which means the team. Nobody is ranked on it, and nobody is blamed for the storm.",
   },
   {
     title: "Not points for busywork",
-    text: "The city grows with outcomes: up, patched, cheaper. Commits and closed tickets earn nothing on their own.",
+    text: "The city is designed to grow with outcomes: up, patched, cheaper. Commits and closed tickets raise no building on their own.",
   },
   {
     title: "Not a simulation",
@@ -107,8 +107,8 @@ export default function GamifiedDevopsPage() {
             </h1>
             <p className="text-ink text-lg mt-6">
               When the cloud is up, nobody notices. The patch, the renewed certificate, the alert answered at 3 a.m.: all
-              invisible. Opsburg turns that work into a city that grows every day it stays in the air, so the whole team
-              can see it, share it and want to do it.
+              invisible. Opsburg is designed to turn that work into a city that grows every day it stays in the air, so
+              the whole team can see it, share it and want to do it.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <a
@@ -153,7 +153,7 @@ export default function GamifiedDevopsPage() {
         <h2 className="font-display text-3xl font-bold">What a game does better than a dashboard</h2>
         <p className="text-ink mt-3 max-w-2xl">
           Games are very good at one thing: making people care about a system and come back to look after it. That is
-          exactly what keeping a cloud up needs.
+          exactly what keeping a cloud up needs. Here is how we plan to use it.
         </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
           {WHY.map((item) => (
@@ -170,8 +170,8 @@ export default function GamifiedDevopsPage() {
       <section className="max-w-4xl mx-auto px-4 py-16">
         <h2 className="font-display text-3xl font-bold">Every mission is a real task</h2>
         <p className="text-ink mt-3 max-w-2xl">
-          The game word never hides the real one. Each mission shows the task, the resource it touches and the change it
-          makes.
+          The game word never hides the real one. Each mission is designed to show the task, the resource it touches and
+          the change it makes. A few examples from the drawing board:
         </p>
         <div className="mt-8 overflow-hidden rounded-lg brass-border">
           <table className="w-full text-left text-sm">
