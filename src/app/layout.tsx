@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     "Argo CD",
     "Kubernetes",
     "AI agents",
-    "incident response",
+    "vibe coding",
     "SRE game",
     "gamification",
     "city builder",
