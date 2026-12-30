@@ -58,9 +58,9 @@ function blueprintTexture() {
   return texture;
 }
 
-function build(container: HTMLDivElement, reducedMotion: boolean) {
-  const stage = createStage(container);
-  const { scene, m, box, island, windowsOn, track, basic, mat } = stage;
+function build(container: HTMLDivElement, reducedMotion: boolean, library: THREE.Object3D) {
+  const stage = createStage(container, library);
+  const { scene, m, box, island, windowsOn, track, basic, mat, piece } = stage;
   const clouds = seaOfClouds(stage);
 
   const world = new THREE.Group();
@@ -153,22 +153,20 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
     workshopGlow.intensity = 10 * stage.env.glow;
     cityGlow.intensity = 14 * stage.env.glow;
   });
-  const tower = box(1.3, 4.6, 1.3, m.wall);
-  tower.position.set(CITY.x + 1.6, CITY.y + 2.8, -1.6);
-  windowsOn(tower, 1.3, 4.6, 1.3, 3, 2);
-  const towerRoof = new THREE.Mesh(track(new THREE.ConeGeometry(1.05, 1.5, 4)), m.brass);
-  towerRoof.position.set(CITY.x + 1.6, CITY.y + 5.85, -1.6);
-  towerRoof.rotation.y = Math.PI / 4;
-  const clock = new THREE.Mesh(track(new THREE.CircleGeometry(0.45, 24)), m.clock);
-  clock.position.set(CITY.x + 1.6, CITY.y + 4.3, -0.94);
-  const boiler = box(1.9, 1.5, 1.4, m.wall);
-  boiler.position.set(CITY.x + 2.6, CITY.y + 1.25, 1.4);
-  windowsOn(boiler, 1.9, 1.5, 1.4, 1, 3);
-  const vaultBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.95, 0.95, 0.5, 12)), m.wall);
-  vaultBase.position.set(CITY.x - 2.4, CITY.y + 0.75, -1.8);
-  const vaultDome = new THREE.Mesh(track(new THREE.SphereGeometry(0.9, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), m.brass);
-  vaultDome.position.set(CITY.x - 2.4, CITY.y + 1, -1.8);
-  world.add(tower, towerRoof, clock, boiler, vaultBase, vaultDome);
+  // What already runs there: a clocktower, a boiler house, a vault, a few houses
+  const settle = (name: string, x: number, z: number, size: number, turn = 0) => {
+    const model = piece(name);
+    model.scale.setScalar(size);
+    model.position.set(CITY.x + x, CITY.y + 0.5, z);
+    model.rotation.y = turn;
+    world.add(model);
+  };
+  settle("clocktower", 1.6, -1.6, 0.62);
+  settle("boiler_house", 2.7, 1.5, 0.72, 0.5);
+  settle("vault", -2.4, -1.8, 0.8, 0.45);
+  settle("house_tall", -2.9, 1.3, 0.8, 0.45);
+  settle("tree", 3.9, -0.4, 1.4);
+  settle("tree_round", -0.9, -3.4, 1.3);
 
   const workshopLabel = makeLabel(stage, "Anyone builds", 0.85);
   workshopLabel.sprite.position.set(WORKSHOP.x, -1.4, WORKSHOP.z + 3.6);
@@ -226,7 +224,7 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
       automaton.group.position.y += Math.sin(t * 2) * 0.08;
       sparks(automaton.group.position, -1);
     }
-    automaton.ring.rotation.z = t * 6;
+    automaton.ring.rotation.y = t * 6;
     automaton.group.lookAt(stage.camera.position);
 
     // The airship: from rest to the workshop, grab, through the gates, wait for approval, land, leave
@@ -266,7 +264,7 @@ function build(container: HTMLDivElement, reducedMotion: boolean) {
 
     cables.forEach((cable) => {
       cable.visible = carrying;
-      const top = ship.y - 1.2;
+      const top = ship.y - 1.3;
       const bottom = ship.y - HANG + FLOORS * 0.6 + 0.4;
       cable.scale.y = Math.max(0.01, top - bottom);
       cable.position.set(ship.x + cable.userData.dx, (top + bottom) / 2, ship.z);

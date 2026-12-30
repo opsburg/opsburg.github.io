@@ -1,10 +1,12 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { getTheme, onThemeChange } from "@/lib/theme";
 
 /*
- * Shared pieces for the page scenes: a sky over a sea of clouds (night in the dark theme, day in the light one), flat-shaded brass and stone,
- * floating islands, the automaton and the airship, text labels, and a render loop that pauses when the
- * scene is off screen or the tab is hidden. Plain three.js, no post-processing.
+ * Shared pieces for the page scenes: a sky over a sea of clouds (night in the dark theme, day in the light one),
+ * the buildings, islands, airship and automaton modelled in Blender (blender/, loaded by models.ts), text
+ * labels, and a render loop that pauses when the scene is off screen or the tab is hidden. Everything is
+ * flat-shaded. Plain three.js, no post-processing.
  */
 
 export const COLORS = {
@@ -19,14 +21,51 @@ export const COLORS = {
   green: 0x5fc2aa,
   red: 0xff5a4a,
   amber: 0xf2a93b,
-  rock: 0x4a3b2e,
-  rockDark: 0x2a2119,
+  rock: 0x4b5262,
+  rockDark: 0x2c3140,
   grass: 0x4d6b3c,
-  wall: 0x5a4636,
+  leaf: 0x3c5a3a,
+  cobble: 0x6b6259,
+  wall: 0x6a5443,
+  wallDark: 0x4a3a2e,
+  stone: 0x8a7b68,
+  timber: 0x3a2c22,
+  iron: 0x2b2f38,
   window: 0xf1d27a,
+  lamp: 0xffd98a,
   eye: 0x8fbbe2,
   off: 0x3a3026,
+  // A window with nobody home
+  dim: 0x221b15,
 };
+
+/** A boiler's tank: brass with a copper glow. A scene that dims one makes its own copy. */
+export const ENGINE: THREE.MeshStandardMaterialParameters = {
+  color: COLORS.brass,
+  emissive: COLORS.copper,
+  emissiveIntensity: 0.4,
+  metalness: 0.7,
+  roughness: 0.35,
+  vertexColors: true,
+};
+
+/** A named part of a model: its own name, or the name after the last double underscore ("clocktower__hand_hour"). */
+export function part(root: THREE.Object3D, name: string): THREE.Object3D {
+  let found: THREE.Object3D | undefined;
+  root.traverse((child) => {
+    if (!found && (child.name === name || child.name.endsWith(`__${name}`))) found = child;
+  });
+  if (!found) throw new Error(`The model has no part named "${name}"`);
+  return found;
+}
+
+/** Gives the meshes under root a material of their own in place of a shared one, so they can change alone. */
+export function swap(root: THREE.Object3D, from: THREE.Material, to: THREE.Material) {
+  root.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (mesh.isMesh && mesh.material === from) mesh.material = to;
+  });
+}
 
 export type Cleanup = () => void;
 
@@ -47,6 +86,9 @@ const SKIES = {
     clouds: 0x6f7f96,
     cloudOpacity: 0.55,
     glow: 1,
+    bounce: 0x7f93b4,
+    bounceIntensity: 0.9,
+    reflections: 0.55,
   },
   day: {
     top: 0x5f9dd6,
@@ -64,6 +106,9 @@ const SKIES = {
     cloudOpacity: 0.9,
     // Window and lamp glows are for the night: by day they only warm the walls a little
     glow: 0.3,
+    bounce: 0xf7f4ee,
+    bounceIntensity: 0.7,
+    reflections: 0.5,
   },
 };
 
@@ -79,7 +124,8 @@ export function supportsWebGL(): boolean {
 export const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
-export function createStage(container: HTMLDivElement) {
+/** library: the scene of the Blender-built models, from loadModels(). */
+export function createStage(container: HTMLDivElement, library: THREE.Object3D) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   // Full-bleed canvases: 1.5x is sharp enough with antialiasing and far cheaper than 2x or 3x
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -109,14 +155,77 @@ export function createStage(container: HTMLDivElement) {
     brass: mat({ color: COLORS.brass, metalness: 0.75, roughness: 0.35 }),
     copper: mat({ color: COLORS.copper, metalness: 0.6, roughness: 0.45 }),
     wall: mat({ color: COLORS.wall }),
-    rock: mat({ color: COLORS.rock }),
-    rockDark: mat({ color: COLORS.rockDark }),
-    grass: mat({ color: COLORS.grass }),
-    cream: mat({ color: COLORS.cream, roughness: 0.6 }),
     // Lit from inside: unlit materials, so night lighting never greys them out
     window: basic(COLORS.window),
     clock: basic(COLORS.cream),
-    dark: mat({ color: COLORS.notte }),
+  };
+
+  // The models' materials, by the name each one carries in the file. The lit ones are multiplied by the
+  // shading baked into the vertices in Blender; a mesh built here in code has none, so it uses `m` instead.
+  const lit = (color: number, params: THREE.MeshStandardMaterialParameters = {}) => mat({ color, vertexColors: true, ...params });
+  const skin: Record<string, THREE.Material> = {
+    brass: lit(COLORS.brass, { metalness: 0.75, roughness: 0.35 }),
+    copper: lit(COLORS.copper, { metalness: 0.6, roughness: 0.45 }),
+    verdigris: lit(COLORS.verdigris, { metalness: 0.3, roughness: 0.6 }),
+    iron: lit(COLORS.iron, { metalness: 0.5, roughness: 0.6 }),
+    engine: mat(ENGINE),
+    wall: lit(COLORS.wall),
+    wallDark: lit(COLORS.wallDark),
+    stone: lit(COLORS.stone),
+    timber: lit(COLORS.timber),
+    rock: lit(COLORS.rock),
+    rockDark: lit(COLORS.rockDark),
+    grass: lit(COLORS.grass),
+    leaf: lit(COLORS.leaf),
+    cobble: lit(COLORS.cobble),
+    cream: lit(COLORS.cream, { roughness: 0.6 }),
+    dark: lit(COLORS.notte),
+    window: m.window,
+    lamp: basic(COLORS.lamp),
+    clock: m.clock,
+    eye: basic(COLORS.eye),
+  };
+
+  /** A copy of a model from the library, in this stage's materials. The geometry stays the library's own. */
+  const piece = (name: string) => {
+    const source = library.children.find((child) => child.name === name);
+    if (!source) throw new Error(`The library has no model named "${name}"`);
+    const copy = source.clone(true);
+    copy.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const { name: material } = mesh.material as THREE.Material;
+      if (!skin[material]) throw new Error(`The model "${name}" uses a material this site has no colour for: "${material}"`);
+      mesh.material = skin[material];
+    });
+    return copy;
+  };
+
+  /**
+   * Bakes a model's still meshes into one mesh per material, so a city of a hundred pieces costs a couple
+   * of dozen draw calls. moving: the parts that keep their own transform, with everything below them.
+   */
+  const fuse = (root: THREE.Object3D, moving: THREE.Object3D[]) => {
+    root.updateMatrixWorld(true);
+    const toRoot = root.matrixWorld.clone().invert();
+    const kept = new Set<THREE.Object3D>();
+    moving.forEach((object) => object.traverse((child) => kept.add(child)));
+    const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const fused: THREE.Mesh[] = [];
+    root.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh || kept.has(mesh) || Array.isArray(mesh.material)) return;
+      const geometry = mesh.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(toRoot, mesh.matrixWorld));
+      byMaterial.set(mesh.material, [...(byMaterial.get(mesh.material) ?? []), geometry]);
+      fused.push(mesh);
+    });
+    fused.forEach((mesh) => mesh.removeFromParent());
+    byMaterial.forEach((geometries, material) => {
+      const merged = mergeGeometries(geometries, false);
+      geometries.forEach((geometry) => geometry.dispose());
+      if (!merged) throw new Error(`The meshes in "${material.name}" don't share the same attributes and can't be fused`);
+      root.add(new THREE.Mesh(track(merged), material));
+    });
   };
 
   // Sky: a vertical gradient on a large inverted sphere, with a warm haze near the horizon
@@ -162,6 +271,28 @@ export function createStage(container: HTMLDivElement) {
   const moon = new THREE.DirectionalLight(0xd6e2f5, 1.6);
   moon.position.set(-30, 40, 20);
   scene.add(moon);
+  // Light bounced up from the sea of clouds, so the rock under an island keeps its shape
+  const bounce = new THREE.DirectionalLight(0x7f93b4, 0.9);
+  bounce.position.set(10, -30, 26);
+  scene.add(bounce);
+
+  // Brass needs something to reflect: a small environment made of the sky itself, with the moon or the sun
+  // and the clouds below as bright patches. Rendered once per theme.
+  const pmrem = track(new THREE.PMREMGenerator(renderer));
+  const reflected = new THREE.Scene();
+  const lightCard = (radius: number) => {
+    const material = track(new THREE.MeshBasicMaterial({ fog: false }));
+    const mesh = new THREE.Mesh(track(new THREE.SphereGeometry(radius, 12, 8)), material);
+    reflected.add(mesh);
+    return { mesh, material };
+  };
+  reflected.add(new THREE.Mesh(sky.geometry, sky.material));
+  const reflectedSun = lightCard(34);
+  reflectedSun.mesh.position.copy(moon.position).normalize().multiplyScalar(150);
+  const reflectedClouds = lightCard(120);
+  reflectedClouds.mesh.position.set(0, -190, 0);
+  let environment: THREE.WebGLRenderTarget | undefined;
+  disposables.push({ dispose: () => environment?.dispose() });
 
   /** day: whether the light theme is on. glow: the factor for a scene's own window and lamp lights. */
   const env = { day: false, glow: 1 };
@@ -185,6 +316,14 @@ export function createStage(container: HTMLDivElement) {
     hemi.intensity = v.hemi;
     moon.color.setHex(v.sun);
     moon.intensity = v.sunIntensity;
+    bounce.color.setHex(v.bounce);
+    bounce.intensity = v.bounceIntensity;
+    reflectedSun.material.color.setHex(v.sun).multiplyScalar(env.day ? 6 : 9);
+    reflectedClouds.material.color.setHex(v.clouds).multiplyScalar(env.day ? 1.1 : 0.8);
+    environment?.dispose();
+    environment = pmrem.fromScene(reflected, 0.03, 1, 400);
+    scene.environment = environment.texture;
+    scene.environmentIntensity = v.reflections;
     renderer.toneMappingExposure = v.exposure;
     env.glow = v.glow;
     themed.forEach((apply) => apply(env.day));
@@ -194,18 +333,13 @@ export function createStage(container: HTMLDivElement) {
   const box = (w: number, h: number, d: number, material: THREE.Material) =>
     new THREE.Mesh(track(new THREE.BoxGeometry(w, h, d)), material);
 
-  /** A floating island: grass on top at y = 0.5, rock hanging below. */
+  /** A floating island: grass on top at y = 0.5, rock hanging below. The model is one unit wide and 1.45 deep. */
   const island = (radius: number, depth: number) => {
     const g = new THREE.Group();
-    const rock = new THREE.Mesh(track(new THREE.ConeGeometry(radius, depth, 9, 2)), m.rock);
-    rock.rotation.x = Math.PI;
-    rock.position.y = -depth / 2;
-    const under = new THREE.Mesh(track(new THREE.ConeGeometry(radius * 0.55, depth * 0.6, 7)), m.rockDark);
-    under.rotation.x = Math.PI;
-    under.position.set(radius * 0.25, -depth * 0.95, 0.4);
-    const top = new THREE.Mesh(track(new THREE.CylinderGeometry(radius, radius * 0.98, 0.5, 9)), m.grass);
-    top.position.y = 0.25;
-    g.add(rock, under, top);
+    const rock = piece("island");
+    rock.scale.set(radius, depth / 1.45, radius);
+    rock.position.y = 0.5;
+    g.add(rock);
     return g;
   };
 
@@ -218,7 +352,7 @@ export function createStage(container: HTMLDivElement) {
     d: number,
     rows: number,
     cols: number,
-    material: THREE.Material = m.window,
+    material: THREE.Material,
   ) => {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -229,7 +363,7 @@ export function createStage(container: HTMLDivElement) {
     }
   };
 
-  return { renderer, scene, camera, fog, disposables, track, mat, basic, m, box, island, windowsOn, env, onTheme, applyTheme };
+  return { renderer, scene, camera, fog, disposables, track, mat, basic, m, skin, piece, fuse, box, island, windowsOn, env, onTheme, applyTheme };
 }
 
 export type Stage = ReturnType<typeof createStage>;
@@ -267,37 +401,18 @@ export function seaOfClouds(stage: Stage, count = 220) {
   return update;
 }
 
-/** The automaton, an AI agent: a brass body, a spinning copper ring, a steam-blue eye. */
+/** The automaton, an AI agent: a brass body with a steam-blue eye, and a copper ring that spins around it. */
 export function makeAutomaton(stage: Stage) {
-  const group = new THREE.Group();
-  group.add(new THREE.Mesh(stage.track(new THREE.SphereGeometry(0.34, 14, 10)), stage.m.brass));
-  const ring = new THREE.Mesh(stage.track(new THREE.TorusGeometry(0.55, 0.06, 6, 20)), stage.m.copper);
-  ring.rotation.x = Math.PI / 2;
-  group.add(ring);
-  const eye = new THREE.Mesh(stage.track(new THREE.SphereGeometry(0.1, 8, 6)), stage.basic(COLORS.eye));
-  eye.position.set(0, 0, 0.32);
-  group.add(eye);
+  const group = stage.piece("automaton");
+  const ring = part(group, "ring");
+  ring.rotation.x = 0.35;
   return { group, ring };
 }
 
-/** The airship, a deploy: cream envelope, copper gondola, brass fins, a spinning propeller. Points along +x. */
+/** The airship, a deploy: cream envelope, copper fins and gondola, a spinning propeller. Points along +x. */
 export function makeAirship(stage: Stage) {
-  const group = new THREE.Group();
-  const envelope = new THREE.Mesh(stage.track(new THREE.SphereGeometry(1, 20, 12)), stage.m.cream);
-  envelope.scale.set(2.6, 0.95, 0.95);
-  const gondola = stage.box(1.4, 0.45, 0.6, stage.m.copper);
-  gondola.position.y = -1.2;
-  const finGeo = stage.track(new THREE.BoxGeometry(0.8, 0.9, 0.06));
-  const finV = new THREE.Mesh(finGeo, stage.m.brass);
-  finV.position.set(-2.5, 0.2, 0);
-  const finH = new THREE.Mesh(finGeo, stage.m.brass);
-  finH.position.set(-2.5, 0, 0);
-  finH.rotation.x = Math.PI / 2;
-  const propeller = stage.box(0.06, 1.1, 0.12, stage.m.brass);
-  propeller.position.set(-0.8, -1.2, 0);
-  group.add(envelope, gondola, finV, finH, propeller);
-  group.scale.setScalar(0.85);
-  return { group, propeller };
+  const group = stage.piece("airship");
+  return { group, propeller: part(group, "propeller") };
 }
 
 /** A brass plaque with text, always facing the camera. Height in world units; width follows the text. */
